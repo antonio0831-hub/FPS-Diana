@@ -6,7 +6,7 @@ public class WeaponFPS : MonoBehaviour
 {
 
     private enum WeaponFiringMode { RaycastWeapon, ProjectileWeapon }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] Transform cameraOrientation;
     [Header("InputAction")]
     [SerializeField] InputActionReference shoot;
     [SerializeField] InputActionReference reload;
@@ -71,7 +71,7 @@ public class WeaponFPS : MonoBehaviour
         }
         else
         {
-            Instantiate(prefabProjectile);
+            Instantiate(prefabProjectile, cameraOrientation.position, cameraOrientation.rotation);
         }
     }
     private void ShootRaycast()
