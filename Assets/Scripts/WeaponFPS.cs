@@ -76,6 +76,15 @@ public class WeaponFPS : MonoBehaviour
     }
     private void ShootRaycast()
     {
-
+        bool hasImpacted = Physics.Raycast(cameraOrientation.position, cameraOrientation.forward, out RaycastHit impact, weaponRange, impactLayer, QueryTriggerInteraction.Ignore);
+        if (!hasImpacted)
+        {
+            return;
+        }
+        Debug.DrawLine(cameraOrientation.position);
+        if(impact.collider.TryGetComponent(out PracticeTargetFPS target))
+        {
+            target.RegisterHit();
+        }
     }
 }
