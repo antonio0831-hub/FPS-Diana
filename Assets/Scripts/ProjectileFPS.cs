@@ -1,37 +1,52 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class ProjectileFPS : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Cuántos proyectiles hay en el aire (el GameManager lo usa para no declarar derrota
+    // mientras el último proyectil todavía puede acertar)
+    public static int ActiveCount { get; private set; }
 
-    Rigidbody rb;
+    [SerializeField] private float projectileVelocity = 40f;
+    [SerializeField] private float projectileLifeTime = 5f;
+
+    private Rigidbody rb;
     private bool hasImpacted;
-    [SerializeField, Min(5f)] float projectileVelocity = 10f;
-    [SerializeField, Range(1f, 10f)] float projectileLifeTime = 4f;
 
-    void Start()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetCount() => ActiveCount = 0;
+
+    private void Awake()
     {
+        ActiveCount++;
+
         rb = GetComponent<Rigidbody>();
+        rb.useGravity = false;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; // evita atravesar objetos a alta velocidad
+
+        // La velocidad se asigna UNA vez; después la física se encarga
         rb.linearVelocity = transform.forward * projectileVelocity;
+
         Destroy(gameObject, projectileLifeTime);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
-    private void OnCollissionEnter(Collision collision)
+    private void OnCollisionEnter(Collision collision)
     {
         if (hasImpacted) return;
         hasImpacted = true;
 
-        Collider col = collision.collider;
-        if (col.TryGetComponent(out PracticeTargetFPS target))
+        PracticeTargetFPS target = collision.collider.GetComponentInParent<PracticeTargetFPS>();
+        if (target != null)
         {
             target.RegisterHit();
         }
-        Destroy(gameObject, projectileLifeTime);
+
+        // Choque con diana, pared o suelo → el proyectil desaparece
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        ActiveCount--;
     }
 }
