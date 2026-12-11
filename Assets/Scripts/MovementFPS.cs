@@ -8,19 +8,19 @@ public class MovementFPS : MonoBehaviour
     [SerializeField] private InputActionReference move, look, jump, run;
 
     [Header("Cámara")]
-    [SerializeField] private Transform cameraOrientation; // gira en horizontal (izquierda/derecha)
-    [SerializeField] private Transform playerCamera;      // hija de cameraOrientation, gira en vertical (arriba/abajo)
+    [SerializeField] private Transform cameraOrientation; 
+    [SerializeField] private Transform playerCamera;      
     [SerializeField] private float mouseSensitivity = 0.1f;
 
     [Header("Movimiento")]
     [SerializeField] private float walkSpeed = 5f;
     [SerializeField] private float runSpeed = 8f;
     [SerializeField] private float jumpForce = 5f;
-    [SerializeField] private float jumpCooldown = 0.2f; // evita saltos dobles justo después de despegar
+    [SerializeField] private float jumpCooldown = 0.2f; 
 
     [Header("Suelo")]
-    [SerializeField] private LayerMask groundLayer;           // capas que cuentan como suelo (NUNCA la capa Player)
-    [SerializeField] private float groundCheckRadius = 0.3f;  // un poco menor que el radio de la cápsula
+    [SerializeField] private LayerMask groundLayer;           
+    [SerializeField] private float groundCheckRadius = 0.3f; 
 
     private Rigidbody rb;
     private Collider bodyCollider;
@@ -33,7 +33,6 @@ public class MovementFPS : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         bodyCollider = GetComponent<Collider>();
-        rb.freezeRotation = true; // que la cápsula no se caiga al chocar
         rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
@@ -43,7 +42,7 @@ public class MovementFPS : MonoBehaviour
         look.action.Enable();
         jump.action.Enable();
         run.action.Enable();
-        Cursor.lockState = CursorLockMode.Locked; // bloquea el cursor en el centro
+        Cursor.lockState = CursorLockMode.Locked; 
         Cursor.visible = false;
     }
 
@@ -64,10 +63,9 @@ public class MovementFPS : MonoBehaviour
             jumpRequested = true;
         }
 
-        // Cámara
         Vector2 mouseInput = look.action.ReadValue<Vector2>();
-        cameraOrientation.Rotate(0f, mouseInput.x * mouseSensitivity, 0f); // horizontal
-        cameraIncline -= mouseInput.y * mouseSensitivity;                    // vertical
+        cameraOrientation.Rotate(0f, mouseInput.x * mouseSensitivity, 0f); 
+        cameraIncline -= mouseInput.y * mouseSensitivity;                   
         cameraIncline = Mathf.Clamp(cameraIncline, -80f, 80f);
         playerCamera.localRotation = Quaternion.Euler(cameraIncline, 0f, 0f);
     }
@@ -82,7 +80,7 @@ public class MovementFPS : MonoBehaviour
         float movementSpeed = isRunning ? runSpeed : walkSpeed;
         Vector3 targetVelocity = direction * movementSpeed;
 
-        // Asignamos la velocidad horizontal y conservamos la vertical (gravedad / salto)
+        
         rb.linearVelocity = new Vector3(targetVelocity.x, rb.linearVelocity.y, targetVelocity.z);
 
         if (jumpRequested && Time.time >= nextJumpTime && IsGrounded())
@@ -94,7 +92,7 @@ public class MovementFPS : MonoBehaviour
         jumpRequested = false;
     }
 
-    // Punto de comprobación: en los pies de la cápsula, calculado a partir de su tamaño real
+    
     private Vector3 GroundCheckPoint()
     {
         Collider col = bodyCollider != null ? bodyCollider : GetComponent<Collider>();
@@ -107,7 +105,7 @@ public class MovementFPS : MonoBehaviour
         return Physics.CheckSphere(GroundCheckPoint(), groundCheckRadius, groundLayer, QueryTriggerInteraction.Ignore);
     }
 
-    // Dibuja la esfera de detección de suelo en la escena (solo con el objeto seleccionado)
+    
     private void OnDrawGizmosSelected()
     {
         if (GetComponent<Collider>() == null) return;

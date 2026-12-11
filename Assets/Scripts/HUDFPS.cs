@@ -8,11 +8,11 @@ public class HUDFPS : MonoBehaviour
     [SerializeField] private GameObject tutorialPanel;
 
     [Header("Durante la partida")]
-    [SerializeField] private TMP_Text ammoText;        // munición del cargador
-    [SerializeField] private TMP_Text reserveText;     // munición de reserva
-    [SerializeField] private TMP_Text targetsText;     // dianas abatidas / total
-    [SerializeField] private TMP_Text weaponModeText;  // opcional: tipo de disparo
-    [SerializeField] private TMP_Text reloadText;      // "Recargando..."
+    [SerializeField] private TMP_Text ammoText;        
+    [SerializeField] private TMP_Text reserveText;     
+    [SerializeField] private TMP_Text targetsText;     
+    [SerializeField] private TMP_Text weaponModeText;  
+    [SerializeField] private TMP_Text reloadText;      
 
     [Header("Final de partida")]
     [SerializeField] private GameObject endPanel;

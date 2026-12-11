@@ -7,24 +7,22 @@ public class WeaponFPS : MonoBehaviour
     private enum WeaponFiringMode { RaycastWeapon, ProjectileWeapon }
 
     [Header("Referencias")]
-    [SerializeField] private Transform aimCamera;      // la Main Camera (la que se inclina arriba/abajo)
-    [SerializeField] private Transform firePoint;      // punto delante de la cámara de donde salen los proyectiles
-    [SerializeField] private Collider playerCollider;  // para que el proyectil no choque con el propio jugador
-    [SerializeField] private HUDFPS hud;
-
+    [SerializeField] private Transform aimCamera;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private Collider playerCollider;
+    HUDFPS hud;
+    MovementFPS movement;
     [Header("Input")]
     [SerializeField] private InputActionReference shoot;
     [SerializeField] private InputActionReference reload;
     [SerializeField] private InputActionReference switchWeapon1;
     [SerializeField] private InputActionReference switchWeapon2;
-
     [Header("Disparo")]
     [SerializeField] private WeaponFiringMode weaponFiringMode = WeaponFiringMode.RaycastWeapon;
-    [SerializeField] private LayerMask impactLayer = ~0; // en el Inspector: todo excepto la capa Player
+    [SerializeField] private LayerMask impactLayer = ~0;
     [SerializeField] private ProjectileFPS prefabProjectile;
     [SerializeField, Range(25f, 100f)] private float weaponRange = 50f;
     [SerializeField] private float fireCooldown = 0.2f;
-
     [Header("Munición")]
     [SerializeField, Range(1, 60)] private int magazineSize = 6;
     [SerializeField] private int ammoInInventory = 12;
@@ -59,8 +57,6 @@ public class WeaponFPS : MonoBehaviour
         reload.action.Disable();
         switchWeapon1.action.Disable();
         switchWeapon2.action.Disable();
-
-        // Si se desactiva el arma a mitad de recarga, cancelamos la recarga
         StopAllCoroutines();
         reloading = false;
         if (hud != null) hud.SetReloading(false);
@@ -74,32 +70,24 @@ public class WeaponFPS : MonoBehaviour
         if (shoot.action.WasPressedThisFrame()) Shoot();
     }
 
-    // ---------------- DISPARO ----------------
-
     private void Shoot()
     {
         Debug.Log($"Shoot pulsado | reloading={reloading} | balas={currentAmmo} | modo={weaponFiringMode}");
-        if (reloading) return;                 // durante la recarga no se puede disparar
-        if (Time.time < nextFireTime) return;  // cadencia
-
+        if (reloading) return;
+        if (Time.time < nextFireTime) return;
         if (currentAmmo <= 0)
         {
             Debug.Log("Cargador vacío");
-            TryReload(); // recarga automática al intentar disparar sin balas (puedes quitarlo si quieres que sea solo con R)
+            TryReload();
             return;
         }
-
         nextFireTime = Time.time + fireCooldown;
         currentAmmo--;
-
         if (weaponFiringMode == WeaponFiringMode.RaycastWeapon)
             ShootRaycast();
         else
             ShootProjectile();
-
         RefreshHUD();
-
-        // Sin balas en el cargador ni en la reserva → avisar al GameManager
         if (currentAmmo == 0 && ammoInInventory == 0 && GameManagerFPS.Instance != null)
         {
             GameManagerFPS.Instance.OutOfAmmo();
@@ -110,12 +98,11 @@ public class WeaponFPS : MonoBehaviour
     {
         Vector3 origin = aimCamera.position;
         Vector3 direction = aimCamera.forward;
-
         if (Physics.Raycast(origin, direction, out RaycastHit impact, weaponRange, impactLayer, QueryTriggerInteraction.Ignore))
         {
             Debug.DrawLine(origin, impact.point, Color.red, 1f);
 
-            // Si lo primero que toca es una pared, el disparo se queda ahí (los obstáculos bloquean)
+
             PracticeTargetFPS target = impact.collider.GetComponentInParent<PracticeTargetFPS>();
             if (target != null)
             {
@@ -140,14 +127,13 @@ public class WeaponFPS : MonoBehaviour
         }
     }
 
-    // ---------------- RECARGA ----------------
+
 
     private void TryReload()
     {
         if (reloading) return;
-        if (currentAmmo == magazineSize) return; // cargador lleno
-        if (ammoInInventory <= 0) return;        // no queda reserva
-
+        if (currentAmmo == magazineSize) return;
+        if (ammoInInventory <= 0) return;
         StartCoroutine(ReloadRoutine());
     }
 
@@ -156,20 +142,16 @@ public class WeaponFPS : MonoBehaviour
         reloading = true;
         if (hud != null) hud.SetReloading(true);
         Debug.Log("Recargando...");
-
         yield return new WaitForSeconds(reloadTime);
-
         int needed = magazineSize - currentAmmo;
         int amount = Mathf.Min(needed, ammoInInventory);
         currentAmmo += amount;
         ammoInInventory -= amount;
-
         reloading = false;
         if (hud != null) hud.SetReloading(false);
         RefreshHUD();
     }
 
-    // ---------------- UTILIDADES ----------------
 
     private void SetFiringMode(WeaponFiringMode mode)
     {

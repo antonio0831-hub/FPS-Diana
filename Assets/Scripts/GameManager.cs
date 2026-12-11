@@ -10,7 +10,6 @@ public class GameManagerFPS : MonoBehaviour
     [SerializeField] private HUDFPS hud;
     [SerializeField] private MovementFPS playerMovement;
     [SerializeField] private WeaponFPS playerWeapon;
-
     private int totalTargets;
     private int destroyedTargets;
     private bool gameOver;
@@ -28,13 +27,11 @@ public class GameManagerFPS : MonoBehaviour
 
     private void Start()
     {
-        // Cuenta las dianas activas que hay en la escena
         totalTargets = FindObjectsByType<PracticeTargetFPS>(FindObjectsSortMode.None).Length;
         destroyedTargets = 0;
         hud.UpdateTargets(destroyedTargets, totalTargets);
     }
 
-    // La llama cada diana al ser abatida
     public void TargetDestroyed()
     {
         if (gameOver) return;
@@ -48,7 +45,6 @@ public class GameManagerFPS : MonoBehaviour
         }
     }
 
-    // La llama el arma cuando no quedan balas ni en el cargador ni en la reserva
     public void OutOfAmmo()
     {
         if (gameOver) return;
@@ -57,10 +53,8 @@ public class GameManagerFPS : MonoBehaviour
 
     private IEnumerator CheckLoseAfterProjectiles()
     {
-        // Espera a que el último proyectil impacte o desaparezca, por si abate la última diana
         yield return new WaitUntil(() => ProjectileFPS.ActiveCount <= 0);
         yield return null;
-
         if (!gameOver)
         {
             EndGame(false);
@@ -70,21 +64,15 @@ public class GameManagerFPS : MonoBehaviour
     private void EndGame(bool won)
     {
         gameOver = true;
-
-        // Bloquea al jugador
         playerMovement.enabled = false;
         playerWeapon.enabled = false;
-
-        // Pausa y libera el ratón para poder pulsar el botón
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-
         hud.ShowEndScreen(won, destroyedTargets, totalTargets);
         Debug.Log(won ? "VICTORIA" : "DERROTA");
     }
 
-    // Asignar al OnClick del botón "Reiniciar"
     public void RestartGame()
     {
         Time.timeScale = 1f;

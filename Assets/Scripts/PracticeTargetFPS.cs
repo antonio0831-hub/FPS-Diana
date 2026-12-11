@@ -7,12 +7,12 @@ public class PracticeTargetFPS : MonoBehaviour
     [SerializeField] private int maxHits = 2;
 
     [Header("Feedback visual")]
-    [SerializeField] private Renderer targetRenderer;                        // si lo dejas vacío lo busca solo
-    [SerializeField] private Color hitFlashColor = Color.white;              // destello al recibir el impacto
-    [SerializeField] private Color damagedColor = new Color(1f, 0.5f, 0f);   // color mientras está dañada
+    [SerializeField] private Renderer targetRenderer;                        
+    [SerializeField] private Color hitFlashColor = Color.white;              
+    [SerializeField] private Color damagedColor = new Color(1f, 0.5f, 0f);   
     [SerializeField] private float flashDuration = 0.15f;
     [SerializeField] private float shakeAmount = 0.05f;
-    [SerializeField] private GameObject destroyEffect;                       // opcional: partículas al romperse
+    [SerializeField] private GameObject destroyEffect;                       
 
     private int hitsTaken;
     private bool isDestroyed;
@@ -22,7 +22,7 @@ public class PracticeTargetFPS : MonoBehaviour
     private void Awake()
     {
         if (targetRenderer == null) targetRenderer = GetComponentInChildren<Renderer>();
-        material = targetRenderer.material; // copia del material, para no cambiar el color a todas las dianas
+        material = targetRenderer.material;
         originalPosition = transform.localPosition;
     }
 
@@ -50,13 +50,13 @@ public class PracticeTargetFPS : MonoBehaviour
         float t = 0f;
         while (t < flashDuration)
         {
-            transform.localPosition = originalPosition + Random.insideUnitSphere * shakeAmount; // pequeño temblor
+            transform.localPosition = originalPosition + Random.insideUnitSphere * shakeAmount;
             t += Time.deltaTime;
             yield return null;
         }
 
         transform.localPosition = originalPosition;
-        material.color = damagedColor; // se queda naranja para indicar que ya tiene un impacto
+        material.color = damagedColor;
     }
 
     private void DestroyTarget()
