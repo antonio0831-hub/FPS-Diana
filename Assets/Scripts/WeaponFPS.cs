@@ -10,7 +10,7 @@ public class WeaponFPS : MonoBehaviour
     [SerializeField] private Transform aimCamera;
     [SerializeField] private Transform firePoint;
     [SerializeField] private Collider playerCollider;
-    HUDFPS hud;
+    [SerializeField] private HUDFPS hud;
     MovementFPS movement;
     [Header("Input")]
     [SerializeField] private InputActionReference shoot;
@@ -35,6 +35,7 @@ public class WeaponFPS : MonoBehaviour
     private void Awake()
     {
         currentAmmo = magazineSize;
+        if (hud == null) hud = FindFirstObjectByType<HUDFPS>();
     }
 
     private void Start()
